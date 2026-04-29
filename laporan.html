@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan – SITTA</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Internal CSS: laporan-specific -->
+  <style>
+    .do-row { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .do-row:last-child { border-bottom: none; }
+    .do-row:hover { background: #F8FFFE; }
+    .do-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+    .do-no  { font-weight: 700; color: var(--ut-green); font-size: .92rem; }
+    .do-sub { font-size: .8rem; color: var(--text-muted); margin-bottom: .5rem; }
+    .do-prog-label { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-muted); margin-bottom: .25rem; }
+
+    /* Rekap bar chart */
+    .bar-row { display: flex; align-items: center; gap: .9rem; margin-bottom: .85rem; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-name  { font-size: .83rem; min-width: 160px; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 16px; background: var(--border); border-radius: 20px; overflow: hidden; position: relative; }
+    .bar-fill  { height: 100%; border-radius: 20px; transition: width .8s ease; }
+    .bar-val   { font-size: .8rem; font-weight: 600; min-width: 35px; text-align: right; flex-shrink: 0; }
+
+    /* Pie-like donut using conic-gradient */
+    .donut-wrap { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .donut {
+      width: 120px; height: 120px; border-radius: 50%; flex-shrink: 0;
+      background: conic-gradient(var(--success) 0deg, var(--success) 0deg, var(--warning) 0deg, var(--info) 0deg);
+    }
+    .donut-legend { display: flex; flex-direction: column; gap: .5rem; font-size: .83rem; }
+    .legend-item { display: flex; align-items: center; gap: .5rem; }
+    .legend-dot  { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  </style>
+</head>
+
+<body class="app-shell">
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a class="brand" href="dashboard.html" aria-label="SITTA – Halaman Utama">
+        <div class="brand-logo" aria-hidden="true">UT</div>
+        <div>
+          <div class="brand-title">SITTA</div>
+          <div class="brand-sub">Universitas Terbuka</div>
+        </div>
+      </a>
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+        <a href="stok.html"      data-page="stok.html">Bahan Ajar</a>
+        <a href="tracking.html" data-page="tracking.html">Tracking</a>
+        <a href="laporan.html" class="active" data-page="laporan.html">Laporan</a>
+        <a href="histori.html"  data-page="histori.html">Histori</a>
+      </nav>
+      <div class="header-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div id="userName" style="font-weight:600;line-height:1.1;">Pengguna</div>
+            <div id="userRole" style="font-size:.7rem;opacity:.75;">-</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">🚪 Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="Menu samping">
+      <div class="sidebar-menu-inner">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Menu Utama</div>
+          <a href="dashboard.html" class="sidebar-link"><span class="s-icon">🏠</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Bahan Ajar</div>
+          <a href="stok.html" class="sidebar-link"><span class="s-icon">📚</span> Informasi Bahan Ajar</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Pengiriman</div>
+          <a href="tracking.html" class="sidebar-link"><span class="s-icon">🚚</span> Tracking Pengiriman</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Laporan</div>
+          <a href="laporan.html" class="sidebar-link"><span class="s-icon">📊</span> Monitoring Progress DO</a>
+          <a href="laporan.html#rekap" class="sidebar-link"><span class="s-icon">📋</span> Rekap Bahan Ajar</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Transaksi</div>
+          <a href="histori.html" class="sidebar-link"><span class="s-icon">🕑</span> Histori Transaksi</a>
+        </div>
+        <hr class="divider" style="margin:.75rem .4rem;">
+        <button class="sidebar-link" onclick="logout()" style="color:var(--danger);"><span class="s-icon">🚪</span> Keluar</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-area" role="main">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a>
+          <span class="sep">›</span>
+          <span>Laporan</span>
+        </nav>
+        <h1 class="page-title">📊 Laporan Bahan Ajar</h1>
+        <p class="page-subtitle">Monitoring progress Delivery Order dan rekap distribusi bahan ajar</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-grid mb-3">
+        <article class="stat-card">
+          <div class="stat-icon g">📦</div>
+          <div><div class="stat-val" id="statTotal">5</div><div class="stat-label">Total DO</div></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon g">✅</div>
+          <div><div class="stat-val" id="statTerkirim">0</div><div class="stat-label">Terkirim</div></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon y">🚚</div>
+          <div><div class="stat-val" id="statJalan">0</div><div class="stat-label">Dalam Perjalanan</div></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon b">🔄</div>
+          <div><div class="stat-val" id="statDiproses">0</div><div class="stat-label">Diproses</div></div>
+        </article>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-nav" role="tablist" aria-label="Jenis laporan">
+        <button
+          class="tab-btn active" id="tab-progress"
+          role="tab" aria-selected="true" aria-controls="pane-progress"
+          onclick="switchTab('progress')"
+        >📊 Monitoring Progress DO</button>
+        <button
+          class="tab-btn" id="tab-rekap"
+          role="tab" aria-selected="false" aria-controls="pane-rekap"
+          onclick="switchTab('rekap')"
+        >📋 Rekap Bahan Ajar</button>
+      </div>
+
+      <!-- ===== TAB 1: MONITORING PROGRESS DO ===== -->
+      <div class="tab-pane active" id="pane-progress" role="tabpanel" aria-labelledby="tab-progress">
+
+        <!-- Filter row -->
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1.25rem;">
+          <select id="filterStatus" class="filter-select" onchange="renderProgress()" aria-label="Filter status">
+            <option value="">Semua Status</option>
+            <option value="Terkirim">Terkirim</option>
+            <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+            <option value="Diproses">Diproses</option>
+          </select>
+          <button class="btn btn-sm btn-outline" onclick="cetakLaporan()">🖨 Cetak Laporan</button>
+        </div>
+
+        <div class="card" id="progressCard">
+          <div class="card-header">
+            <h3>📋 Status Delivery Order</h3>
+            <span style="font-size:.82rem;color:var(--text-muted);" id="progressCount">–</span>
+          </div>
+          <div id="progressList">
+            <!-- rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== TAB 2: REKAP BAHAN AJAR ===== -->
+      <div class="tab-pane" id="pane-rekap" role="tabpanel" aria-labelledby="tab-rekap">
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.4rem;">
+
+          <!-- Distribusi per UPBJJ -->
+          <div class="card">
+            <div class="card-header"><h3>🏢 Distribusi per UPBJJ</h3></div>
+            <div class="card-body" id="rekapUPBJJ"><!-- JS --></div>
+          </div>
+
+          <!-- Distribusi per Bahan Ajar -->
+          <div class="card">
+            <div class="card-header"><h3>📚 Jumlah per Bahan Ajar</h3></div>
+            <div class="card-body" id="rekapBahan"><!-- JS --></div>
+          </div>
+
+          <!-- Distribusi per Ekspedisi -->
+          <div class="card">
+            <div class="card-header"><h3>🚚 Distribusi per Ekspedisi</h3></div>
+            <div class="card-body" id="rekapEkspedisi"><!-- JS --></div>
+          </div>
+
+          <!-- Stok Bahan Ajar -->
+          <div class="card">
+            <div class="card-header"><h3>📦 Stok Bahan Ajar</h3></div>
+            <div class="card-body" id="rekapStok"><!-- JS --></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    © 2025 <span>SITTA</span> – Universitas Terbuka. Seluruh hak dilindungi.
+  </footer>
+
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    checkAuth();
+    renderUserNav();
+    setActiveNav();
+
+    /* ---- TABS ---- */
+    function switchTab(id) {
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        var active = b.id === "tab-" + id;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".tab-pane").forEach(function(p) {
+        p.classList.toggle("active", p.id === "pane-" + id);
+      });
+      /* Update sidebar active state */
+      var sideMonitor = document.querySelector('.sidebar-link[href="laporan.html"]');
+      var sideRekap   = document.querySelector('.sidebar-link[href="laporan.html#rekap"]');
+      if (sideMonitor) sideMonitor.classList.toggle("active", id === "progress");
+      if (sideRekap)   sideRekap.classList.toggle("active",   id === "rekap");
+      if (id === "rekap") { renderRekap(); }
+    }
+
+    /* Handle hash on load */
+    if (window.location.hash === "#rekap") {
+      switchTab("rekap");
+    } else {
+      switchTab("progress");
+    }
+
+    /* Handle sidebar click while already on laporan.html (no page reload) */
+    window.addEventListener("hashchange", function() {
+      if (window.location.hash === "#rekap") {
+        switchTab("rekap");
+      } else {
+        switchTab("progress");
+      }
+    });
+
+    /* ---- STATS ---- */
+    function updateStats() {
+      var t = dataLaporan.reduce(function(acc, d) {
+        acc.total++;
+        if (d.status === "Terkirim")          acc.t++;
+        else if (d.status === "Dalam Perjalanan") acc.j++;
+        else if (d.status === "Diproses")     acc.d++;
+        return acc;
+      }, { total: 0, t: 0, j: 0, d: 0 });
+      document.getElementById("statTotal").textContent    = t.total;
+      document.getElementById("statTerkirim").textContent = t.t;
+      document.getElementById("statJalan").textContent    = t.j;
+      document.getElementById("statDiproses").textContent = t.d;
+    }
+    updateStats();
+
+    /* ---- PROGRESS DO ---- */
+    function renderProgress() {
+      var filter = document.getElementById("filterStatus").value;
+      var data   = filter ? dataLaporan.filter(function(d) { return d.status === filter; }) : dataLaporan;
+
+      document.getElementById("progressCount").textContent = "Menampilkan " + data.length + " DO";
+
+      var html = "";
+      if (!data.length) {
+        html = '<div class="empty-state"><span class="e-icon">📭</span><p>Tidak ada data yang sesuai filter.</p></div>';
+      } else {
+        data.forEach(function(d) {
+          var barClass  = d.progress === 100 ? "success" : d.progress > 50 ? "" : "warning";
+          var badgeClass = getStatusBadge(d.status);
+          html +=
+            '<div class="do-row">' +
+              '<div class="do-top">' +
+                '<div>' +
+                  '<span class="do-no">DO #' + d.nomorDO + '</span>&nbsp;' +
+                  '<span class="badge ' + badgeClass + '">' + d.status + '</span>' +
+                '</div>' +
+                '<span style="font-size:.8rem;color:var(--text-muted);">' + d.ekspedisi + (d.tanggalKirim !== "-" ? " · " + formatDateShort(d.tanggalKirim) : "") + '</span>' +
+              '</div>' +
+              '<div class="do-sub">' +
+                '📚 ' + d.bahan + ' <span style="color:var(--ut-green);">(' + d.kode + ')</span>' +
+                ' &nbsp;·&nbsp; 🏢 ' + d.upbjj +
+                ' &nbsp;·&nbsp; 📦 ' + d.jumlah + ' eks' +
+              '</div>' +
+              '<div class="do-prog-label"><span>Progress Pengiriman</span><span>' + d.progress + '%</span></div>' +
+              '<div class="progress"><div class="progress-bar animated ' + barClass + '" style="width:' + d.progress + '%" role="progressbar" aria-valuenow="' + d.progress + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+            '</div>';
+        });
+      }
+      document.getElementById("progressList").innerHTML = html;
+    }
+    renderProgress();
+
+    /* ---- REKAP ---- */
+    function renderRekap() {
+      renderBarChart("rekapUPBJJ",   groupBy("upbjj"),   "#00A651");
+      renderBarChart("rekapBahan",   groupBy("bahan"),   "#17A2B8");
+      renderBarChart("rekapEkspedisi",groupBy("ekspedisi"),"#FFB800");
+      renderStok();
+    }
+
+    function groupBy(key) {
+      var map = {};
+      dataLaporan.forEach(function(d) {
+        var k = d[key];
+        if (!k || k === "-") return;
+        map[k] = (map[k] || 0) + d.jumlah;
+      });
+      return Object.entries ? Object.entries(map) : Object.keys(map).map(function(k) { return [k, map[k]]; });
+    }
+
+    function renderBarChart(containerId, entries, color) {
+      if (!entries.length) { document.getElementById(containerId).innerHTML = '<p class="text-muted fs-sm">Tidak ada data.</p>'; return; }
+      var max = Math.max.apply(null, entries.map(function(e) { return e[1]; }));
+      var html = "";
+      entries.forEach(function(e) {
+        var pct = max > 0 ? Math.round(e[1] / max * 100) : 0;
+        html +=
+          '<div class="bar-row">' +
+            '<div class="bar-name" title="' + e[0] + '">' + (e[0].length > 22 ? e[0].substring(0,22)+"…" : e[0]) + '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + ';"></div></div>' +
+            '<div class="bar-val">' + e[1] + '</div>' +
+          '</div>';
+      });
+      document.getElementById(containerId).innerHTML = html;
+    }
+
+    function renderStok() {
+      var max  = Math.max.apply(null, dataBahanAjar.map(function(i){ return i.stok; }));
+      var html = "";
+      dataBahanAjar.forEach(function(item) {
+        var pct   = max > 0 ? Math.round(item.stok / max * 100) : 0;
+        var color = item.stok > 300 ? "#28A745" : item.stok > 100 ? "#FFC107" : "#DC3545";
+        html +=
+          '<div class="bar-row">' +
+            '<div class="bar-name" title="' + item.namaBarang + '">' + (item.namaBarang.length > 22 ? item.namaBarang.substring(0,22)+"…" : item.namaBarang) + '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + ';"></div></div>' +
+            '<div class="bar-val">' + item.stok + '</div>' +
+          '</div>';
+      });
+      document.getElementById("rekapStok").innerHTML = html;
+    }
+
+    /* Init rekap if on that hash */
+    if (window.location.hash === "#rekap") renderRekap();
+
+    /* ---- PRINT ---- */
+    function cetakLaporan() {
+      window.print();
+    }
+  </script>
+
+</body>
+</html>

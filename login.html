@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login SITTA – Sistem Informasi Tata Kelola Bahan Ajar Universitas Terbuka">
+  <title>Login – SITTA Universitas Terbuka</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Internal CSS: login-specific overrides -->
+  <style>
+    body { background: linear-gradient(140deg, #004D29 0%, #006D3B 55%, #00A651 100%); }
+    .floating-shapes span {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,.05); pointer-events: none;
+    }
+    .floating-shapes span:nth-child(1) { width:420px;height:420px;top:-140px;right:-120px; }
+    .floating-shapes span:nth-child(2) { width:280px;height:280px;bottom:-80px;left:-70px; }
+    .floating-shapes span:nth-child(3) { width:160px;height:160px;top:40%;left:5%; }
+  </style>
+</head>
+
+<body class="login-page">
+
+  <div class="floating-shapes" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- ===== LOGIN CARD ===== -->
+  <main class="login-card" role="main" aria-label="Halaman Login SITTA">
+
+    <header class="login-card-header">
+      <div class="login-logo" aria-hidden="true">UT</div>
+      <h1 class="login-title">SITTA</h1>
+      <p class="login-subtitle">
+        Sistem Informasi Tata Kelola Bahan Ajar<br>
+        <strong>Universitas Terbuka</strong>
+      </p>
+    </header>
+
+    <section class="login-card-body">
+
+      <!-- Alert error inline -->
+      <div id="alertError" class="alert alert-danger" style="display:none;" role="alert" aria-live="assertive">
+        <span class="alert-icon">❌</span>
+        <span id="alertErrorMsg">Email atau password yang Anda masukkan salah.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" novalidate aria-label="Formulir masuk">
+
+        <div class="form-group">
+          <label class="form-label" for="email">
+            Email <span class="req" aria-hidden="true">*</span>
+          </label>
+          <div class="icon-input">
+            <span class="icon" aria-hidden="true">✉️</span>
+            <input
+              type="email" id="email" name="email"
+              class="form-control"
+              placeholder="contoh@ut.ac.id"
+              autocomplete="email"
+              required aria-required="true"
+              aria-describedby="emailErr"
+            >
+          </div>
+          <div class="invalid-feedback" id="emailErr" role="alert"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password <span class="req" aria-hidden="true">*</span>
+          </label>
+          <div class="pw-wrap">
+            <input
+              type="password" id="password" name="password"
+              class="form-control"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required aria-required="true"
+              aria-describedby="pwErr"
+            >
+            <button
+              type="button" class="btn-eye"
+              onclick="togglePw()"
+              aria-label="Tampilkan / sembunyikan password"
+              title="Toggle password visibility"
+            >👁</button>
+          </div>
+          <div class="invalid-feedback" id="pwErr" role="alert"></div>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full btn-lg">
+          🔑&nbsp; Masuk
+        </button>
+
+      </form>
+
+      <!-- Footer links -->
+      <footer class="login-footer">
+        <button
+          type="button" class="btn-link"
+          onclick="openModal('modalLupaPassword')"
+          aria-haspopup="dialog"
+        >🔑 Lupa Password?</button>
+        <button
+          type="button" class="btn-link"
+          onclick="openModal('modalDaftar')"
+          aria-haspopup="dialog"
+        >📝 Daftar Akun</button>
+      </footer>
+
+      <!-- Demo hint -->
+      <div class="login-demo">
+        <strong>Demo akun:</strong>&nbsp;
+        📧 admin@ut.ac.id &nbsp;|&nbsp; 🔒 admin123
+      </div>
+
+    </section>
+  </main><!-- /.login-card -->
+
+
+  <!-- ============================================================
+       MODAL: LOGIN GAGAL (popup / alert box)
+       ============================================================ -->
+  <div
+    id="modalLoginGagal"
+    class="modal-overlay"
+    role="alertdialog" aria-modal="true"
+    aria-labelledby="loginGagalTitle"
+    aria-describedby="loginGagalDesc"
+  >
+    <div class="modal-box modal-sm" style="text-align:center;">
+      <header class="modal-header" style="background:#DC3545;">
+        <h3 id="loginGagalTitle" style="color:#fff;">⚠️ Login Gagal</h3>
+        <button class="modal-close" onclick="closeModal('modalLoginGagal')" aria-label="Tutup">&times;</button>
+      </header>
+      <div class="modal-body" style="padding:2rem 1.75rem;">
+        <div style="font-size:3rem;margin-bottom:1rem;">🔐</div>
+        <p id="loginGagalDesc" style="font-size:.95rem;font-weight:500;margin-bottom:.5rem;">
+          Email atau password yang Anda masukkan salah.
+        </p>
+        <p style="font-size:.82rem;color:#666;">
+          Periksa kembali kredensial Anda dan coba lagi.
+        </p>
+      </div>
+      <footer class="modal-footer" style="justify-content:center;">
+        <button type="button" class="btn btn-danger" onclick="closeModal('modalLoginGagal')">Coba Lagi</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       MODAL: LUPA PASSWORD
+       ============================================================ -->
+  <div
+    id="modalLupaPassword"
+    class="modal-overlay"
+    role="dialog" aria-modal="true"
+    aria-labelledby="lupaTitle"
+  >
+    <div class="modal-box">
+      <header class="modal-header">
+        <h3 id="lupaTitle">🔑 Lupa Password</h3>
+        <button class="modal-close" onclick="closeModal('modalLupaPassword')" aria-label="Tutup">&times;</button>
+      </header>
+
+      <div class="modal-body">
+        <p class="text-muted mb-2" style="font-size:.875rem;">
+          Masukkan alamat email yang terdaftar. Instruksi reset password akan dikirim ke email Anda.
+        </p>
+
+        <form id="forgotForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="forgotEmail">
+              Email <span class="req">*</span>
+            </label>
+            <input type="email" id="forgotEmail" class="form-control" placeholder="nama@ut.ac.id" required>
+            <div class="invalid-feedback" id="forgotEmailErr">Masukkan alamat email yang valid.</div>
+          </div>
+          <div id="forgotSuccessMsg" class="alert alert-success" style="display:none;">
+            <span class="alert-icon">✅</span>
+            <span>Instruksi reset password telah dikirim ke email Anda. Silakan periksa kotak masuk.</span>
+          </div>
+        </form>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalLupaPassword')">Batal</button>
+        <button type="button" class="btn btn-primary"   onclick="submitForgot()">Kirim Reset</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       MODAL: DAFTAR AKUN
+       ============================================================ -->
+  <div
+    id="modalDaftar"
+    class="modal-overlay"
+    role="dialog" aria-modal="true"
+    aria-labelledby="daftarTitle"
+  >
+    <div class="modal-box modal-lg">
+      <header class="modal-header">
+        <h3 id="daftarTitle">📝 Daftar Akun SITTA</h3>
+        <button class="modal-close" onclick="closeModal('modalDaftar')" aria-label="Tutup">&times;</button>
+      </header>
+
+      <div class="modal-body">
+        <form id="registerForm" novalidate>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+
+            <div class="form-group">
+              <label class="form-label" for="regNama">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="regNama" class="form-control" placeholder="Nama lengkap Anda" required>
+              <div class="invalid-feedback" id="regNamaErr">Nama tidak boleh kosong.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email <span class="req">*</span></label>
+              <input type="email" id="regEmail" class="form-control" placeholder="nama@ut.ac.id" required>
+              <div class="invalid-feedback" id="regEmailErr">Email tidak valid atau sudah terdaftar.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regRole">Role / Jabatan <span class="req">*</span></label>
+              <select id="regRole" class="form-control" required>
+                <option value="">-- Pilih Role --</option>
+                <option value="UPBJJ-UT">UPBJJ-UT</option>
+                <option value="Puslaba">Puslaba</option>
+                <option value="Fakultas">Fakultas</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+              <div class="invalid-feedback" id="regRoleErr">Pilih role terlebih dahulu.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regLokasi">Lokasi / Unit</label>
+              <input type="text" id="regLokasi" class="form-control" placeholder="cth: UPBJJ Jakarta">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regPw">Password <span class="req">*</span></label>
+              <input type="password" id="regPw" class="form-control" placeholder="Min. 6 karakter" required minlength="6">
+              <div class="invalid-feedback" id="regPwErr">Password minimal 6 karakter.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regPwConfirm">Konfirmasi Password <span class="req">*</span></label>
+              <input type="password" id="regPwConfirm" class="form-control" placeholder="Ulangi password" required>
+              <div class="invalid-feedback" id="regPwConfirmErr">Password tidak cocok.</div>
+            </div>
+
+          </div><!-- /grid -->
+
+          <div id="registerAlert" style="display:none;margin-top:.5rem;"></div>
+
+        </form>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalDaftar')">Batal</button>
+        <button type="button" class="btn btn-primary"   onclick="submitRegister()">Daftar</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    /* ---- LOGIN ---- */
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      doLogin();
+    });
+
+    function doLogin() {
+      var emailEl = document.getElementById("email");
+      var pwEl    = document.getElementById("password");
+      var email   = emailEl.value.trim();
+      var pw      = pwEl.value;
+      var ok      = true;
+
+      /* Reset state */
+      [emailEl, pwEl].forEach(function(el) { el.classList.remove("is-invalid", "is-valid"); });
+      document.getElementById("emailErr").style.display = "none";
+      document.getElementById("pwErr").style.display = "none";
+      document.getElementById("alertError").style.display = "none";
+
+      /* Validate email */
+      if (!email) {
+        emailEl.classList.add("is-invalid");
+        document.getElementById("emailErr").textContent = "Email tidak boleh kosong.";
+        document.getElementById("emailErr").style.display = "block";
+        ok = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailEl.classList.add("is-invalid");
+        document.getElementById("emailErr").textContent = "Format email tidak valid.";
+        document.getElementById("emailErr").style.display = "block";
+        ok = false;
+      }
+
+      /* Validate password */
+      if (!pw) {
+        pwEl.classList.add("is-invalid");
+        document.getElementById("pwErr").textContent = "Password tidak boleh kosong.";
+        document.getElementById("pwErr").style.display = "block";
+        ok = false;
+      }
+
+      if (!ok) return;
+
+      /* Check credentials */
+      var user = dataPengguna.find(function(u) {
+        return u.email === email && u.password === pw;
+      });
+
+      if (!user) {
+        /* Show inline alert */
+        document.getElementById("alertError").style.display = "flex";
+        emailEl.classList.add("is-invalid");
+        pwEl.classList.add("is-invalid");
+        document.getElementById("emailErr").textContent = "";
+        document.getElementById("pwErr").textContent = "";
+        /* Show popup modal */
+        openModal("modalLoginGagal");
+        return;
+      }
+
+      /* Success */
+      localStorage.setItem("sitaUser", JSON.stringify(user));
+      var btn = document.getElementById("loginBtn");
+      btn.textContent = "✅  Berhasil! Mengalihkan…";
+      btn.disabled = true;
+      setTimeout(function() { window.location.href = "dashboard.html"; }, 900);
+    }
+
+    /* ---- TOGGLE PASSWORD ---- */
+    function togglePw() {
+      var el  = document.getElementById("password");
+      var btn = document.querySelector(".btn-eye");
+      el.type = (el.type === "password") ? "text" : "password";
+      btn.textContent = (el.type === "text") ? "🙈" : "👁";
+    }
+
+    /* ---- LUPA PASSWORD ---- */
+    function submitForgot() {
+      var el = document.getElementById("forgotEmail");
+      el.classList.remove("is-invalid");
+      document.getElementById("forgotSuccessMsg").style.display = "none";
+
+      if (!el.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) {
+        el.classList.add("is-invalid");
+        return;
+      }
+      document.getElementById("forgotSuccessMsg").style.display = "flex";
+      el.value = "";
+    }
+
+    /* ---- DAFTAR ---- */
+    function submitRegister() {
+      var nama      = document.getElementById("regNama").value.trim();
+      var email     = document.getElementById("regEmail").value.trim();
+      var role      = document.getElementById("regRole").value;
+      var lokasi    = document.getElementById("regLokasi").value.trim();
+      var pw        = document.getElementById("regPw").value;
+      var pwConfirm = document.getElementById("regPwConfirm").value;
+      var ok = true;
+
+      /* Reset */
+      ["regNama","regEmail","regRole","regPw","regPwConfirm"].forEach(function(id) {
+        document.getElementById(id).classList.remove("is-invalid");
+      });
+      document.getElementById("registerAlert").style.display = "none";
+
+      if (!nama)  { document.getElementById("regNama").classList.add("is-invalid"); ok = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById("regEmail").classList.add("is-invalid"); ok = false;
+      }
+      if (!role)  { document.getElementById("regRole").classList.add("is-invalid"); ok = false; }
+      if (!pw || pw.length < 6) {
+        document.getElementById("regPw").classList.add("is-invalid"); ok = false;
+      }
+      if (pw !== pwConfirm) {
+        document.getElementById("regPwConfirm").classList.add("is-invalid");
+        document.getElementById("regPwConfirmErr").textContent = "Password tidak cocok.";
+        ok = false;
+      }
+      if (!ok) return;
+
+      /* Check email duplicate */
+      if (dataPengguna.find(function(u) { return u.email === email; })) {
+        document.getElementById("regEmail").classList.add("is-invalid");
+        document.getElementById("regEmailErr").textContent = "Email sudah terdaftar dalam sistem.";
+        return;
+      }
+
+      /* Register (demo) */
+      dataPengguna.push({ id: dataPengguna.length + 1, nama: nama, email: email, password: pw, role: role, lokasi: lokasi || "-" });
+
+      var alertEl = document.getElementById("registerAlert");
+      alertEl.innerHTML = '<div class="alert alert-success"><span class="alert-icon">✅</span><span>Pendaftaran berhasil! Silakan login menggunakan akun baru Anda.</span></div>';
+      alertEl.style.display = "block";
+      document.getElementById("registerForm").reset();
+      setTimeout(function() { closeModal("modalDaftar"); }, 2500);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – SITTA Universitas Terbuka</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Internal CSS: dashboard-specific -->
+  <style>
+    .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.25rem; margin-bottom: 1.75rem; }
+    .qa-card {
+      background: var(--white); border-radius: var(--radius-lg); padding: 1.5rem;
+      border: 2px solid var(--border); transition: var(--transition);
+      text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 1rem;
+    }
+    .qa-card:hover { border-color: var(--ut-green); box-shadow: var(--shadow); transform: translateY(-2px); color: var(--ut-green); }
+    .qa-icon { width: 54px; height: 54px; border-radius: var(--radius); background: #E6F4ED; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; transition: var(--transition); }
+    .qa-card:hover .qa-icon { background: var(--ut-green); }
+    .qa-title { font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }
+    .qa-desc  { font-size: .78rem; color: var(--text-muted); }
+    .recent-table td:first-child { font-weight: 600; color: var(--ut-green); }
+  </style>
+</head>
+
+<body class="app-shell">
+
+  <!-- ===== SITE HEADER ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a class="brand" href="dashboard.html" aria-label="SITTA – Halaman Utama">
+        <div class="brand-logo" aria-hidden="true">UT</div>
+        <div>
+          <div class="brand-title">SITTA</div>
+          <div class="brand-sub">Universitas Terbuka</div>
+        </div>
+      </a>
+
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <a href="dashboard.html" class="active" data-page="dashboard.html">Dashboard</a>
+        <a href="stok.html"      data-page="stok.html">Bahan Ajar</a>
+        <a href="tracking.html" data-page="tracking.html">Tracking</a>
+        <a href="laporan.html"  data-page="laporan.html">Laporan</a>
+        <a href="histori.html"  data-page="histori.html">Histori</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar" aria-hidden="true">A</div>
+          <div>
+            <div id="userName" style="font-weight:600;line-height:1.1;">Pengguna</div>
+            <div id="userRole" style="font-size:.7rem;opacity:.75;">-</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Keluar">🚪 Keluar</button>
+      </div>
+    </div>
+  </header><!-- /header -->
+
+  <!-- ===== APP LAYOUT ===== -->
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="Menu samping">
+      <div class="sidebar-menu-inner">
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Menu Utama</div>
+          <a href="dashboard.html" class="sidebar-link active" data-page="dashboard.html">
+            <span class="s-icon">🏠</span> Dashboard
+          </a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Bahan Ajar</div>
+          <a href="stok.html" class="sidebar-link" data-page="stok.html">
+            <span class="s-icon">📚</span> Informasi Bahan Ajar
+          </a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Pengiriman</div>
+          <a href="tracking.html" class="sidebar-link" data-page="tracking.html">
+            <span class="s-icon">🚚</span> Tracking Pengiriman
+          </a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Laporan</div>
+          <a href="laporan.html#progress" class="sidebar-link" data-page="laporan.html">
+            <span class="s-icon">📊</span> Monitoring Progress DO
+          </a>
+          <a href="laporan.html#rekap" class="sidebar-link" data-page="laporan.html">
+            <span class="s-icon">📋</span> Rekap Bahan Ajar
+          </a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Transaksi</div>
+          <a href="histori.html" class="sidebar-link" data-page="histori.html">
+            <span class="s-icon">🕑</span> Histori Transaksi
+          </a>
+        </div>
+
+        <hr class="divider" style="margin:.75rem .4rem;">
+
+        <button class="sidebar-link" onclick="logout()" style="color:var(--danger);">
+          <span class="s-icon">🚪</span> Keluar
+        </button>
+
+      </div>
+    </aside><!-- /sidebar -->
+
+    <!-- Main Content -->
+    <main class="content-area" role="main" id="mainContent">
+
+      <!-- Greeting Banner -->
+      <section class="greeting-banner" aria-label="Sapaan">
+        <h2 class="greeting-title" id="greetingTitle">Selamat Datang</h2>
+        <p class="greeting-sub"  id="greetingName">–</p>
+        <p class="greeting-meta" id="greetingDate">–</p>
+      </section>
+
+      <!-- Stats -->
+      <section aria-label="Ringkasan statistik">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon g">📚</div>
+            <div>
+              <div class="stat-val" id="statTotalBahan">5</div>
+              <div class="stat-label">Total Bahan Ajar</div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon b">📦</div>
+            <div>
+              <div class="stat-val" id="statDO">5</div>
+              <div class="stat-label">Total Delivery Order</div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon y">🚚</div>
+            <div>
+              <div class="stat-val" id="statDalamPerjalanan">1</div>
+              <div class="stat-label">Dalam Perjalanan</div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon g">✅</div>
+            <div>
+              <div class="stat-val" id="statTerkirim">3</div>
+              <div class="stat-label">Terkirim</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Quick Action Navigation Cards -->
+      <section aria-label="Menu navigasi cepat">
+        <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:1.1rem;">📌 Menu Utama</h2>
+        <div class="nav-cards">
+
+          <a href="stok.html" class="nav-card">
+            <div class="nav-card-icon">📚</div>
+            <div>
+              <div class="nav-card-title">Informasi Bahan Ajar</div>
+              <div class="nav-card-desc">Lihat & kelola stok bahan ajar</div>
+            </div>
+          </a>
+
+          <a href="tracking.html" class="nav-card">
+            <div class="nav-card-icon">🚚</div>
+            <div>
+              <div class="nav-card-title">Tracking Pengiriman</div>
+              <div class="nav-card-desc">Lacak status Delivery Order</div>
+            </div>
+          </a>
+
+          <a href="laporan.html#progress" class="nav-card">
+            <div class="nav-card-icon">📊</div>
+            <div>
+              <div class="nav-card-title">Monitoring Progress DO</div>
+              <div class="nav-card-desc">Pantau progres pengiriman</div>
+            </div>
+          </a>
+
+          <a href="laporan.html#rekap" class="nav-card">
+            <div class="nav-card-icon">📋</div>
+            <div>
+              <div class="nav-card-title">Rekap Bahan Ajar</div>
+              <div class="nav-card-desc">Rekap distribusi per UPBJJ</div>
+            </div>
+          </a>
+
+          <a href="histori.html" class="nav-card">
+            <div class="nav-card-icon">🕑</div>
+            <div>
+              <div class="nav-card-title">Histori Transaksi</div>
+              <div class="nav-card-desc">Riwayat pemesanan bahan ajar</div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- Recent Transactions -->
+      <section aria-label="Transaksi terkini">
+        <div class="card">
+          <div class="card-header">
+            <h3>🕑 Transaksi Terkini</h3>
+            <a href="histori.html" class="btn btn-sm btn-outline">Lihat Semua</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table recent-table" aria-label="Tabel transaksi terkini">
+              <thead>
+                <tr>
+                  <th>No. DO</th>
+                  <th>UPBJJ</th>
+                  <th>Bahan Ajar</th>
+                  <th>Jumlah</th>
+                  <th>Tanggal</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <tr><td colspan="6" class="text-center text-muted">Memuat data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /app-layout -->
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    © 2025 <span>SITTA</span> – Universitas Terbuka. Seluruh hak dilindungi.
+  </footer>
+
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    /* Auth guard */
+    var currentUser = checkAuth();
+    renderUserNav();
+    setActiveNav();
+
+    /* ---- GREETING ---- */
+    (function() {
+      var g    = getGreeting();
+      var now  = new Date();
+      var days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+      var mons = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      var dateStr = days[now.getDay()] + ", " + now.getDate() + " " + mons[now.getMonth()] + " " + now.getFullYear();
+
+      document.getElementById("greetingTitle").textContent = g.icon + "  " + g.salam + ", " + (currentUser ? currentUser.nama : "Pengguna") + "!";
+      document.getElementById("greetingName").textContent  = (currentUser ? currentUser.role + " – " + currentUser.lokasi : "");
+      document.getElementById("greetingDate").textContent  = "📅 " + dateStr + "  |  " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    })();
+
+    /* ---- STATS ---- */
+    (function() {
+      document.getElementById("statTotalBahan").textContent    = dataBahanAjar.length;
+      document.getElementById("statDO").textContent            = dataHistori.length;
+      document.getElementById("statDalamPerjalanan").textContent = dataHistori.filter(function(h) { return h.status === "Dalam Perjalanan"; }).length;
+      document.getElementById("statTerkirim").textContent      = dataHistori.filter(function(h) { return h.status === "Terkirim"; }).length;
+    })();
+
+    /* ---- RECENT TABLE ---- */
+    (function() {
+      var tbody = document.getElementById("recentTableBody");
+      var recent = dataHistori.slice(0, 5);
+      tbody.innerHTML = "";
+      recent.forEach(function(item) {
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + item.nomorDO + "</td>" +
+          "<td>" + item.upbjj  + "</td>" +
+          "<td>" + item.bahan  + "</td>" +
+          "<td style='text-align:center'>" + item.jumlah + "</td>" +
+          "<td>" + formatDateShort(item.tanggal) + "</td>" +
+          "<td><span class='badge " + getStatusBadge(item.status) + "'>" + item.status + "</span></td>";
+        tbody.appendChild(tr);
+      });
+    })();
+  </script>
+
+</body>
+</html>

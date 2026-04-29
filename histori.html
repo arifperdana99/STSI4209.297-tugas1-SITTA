@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histori Transaksi – SITTA</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Internal CSS: histori-specific -->
+  <style>
+    /* Inline style example: highlighted DO number */
+    .do-link { color: var(--ut-green); font-weight: 700; font-family: monospace; font-size: .88rem; }
+    .do-link:hover { text-decoration: underline; cursor: pointer; }
+    .stats-row { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .mini-stat {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .7rem 1.2rem;
+      display: flex; align-items: center; gap: .65rem; flex: 1; min-width: 130px;
+    }
+    .mini-stat .ms-icon { font-size: 1.3rem; }
+    .mini-stat .ms-val  { font-size: 1.2rem; font-weight: 700; line-height: 1; }
+    .mini-stat .ms-lbl  { font-size: .75rem; color: var(--text-muted); }
+    .no-results { display:none; text-align:center; padding: 3rem 2rem; color:var(--text-muted); }
+  </style>
+</head>
+
+<body class="app-shell">
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a class="brand" href="dashboard.html" aria-label="SITTA – Halaman Utama">
+        <div class="brand-logo" aria-hidden="true">UT</div>
+        <div>
+          <div class="brand-title">SITTA</div>
+          <div class="brand-sub">Universitas Terbuka</div>
+        </div>
+      </a>
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+        <a href="stok.html"      data-page="stok.html">Bahan Ajar</a>
+        <a href="tracking.html" data-page="tracking.html">Tracking</a>
+        <a href="laporan.html"  data-page="laporan.html">Laporan</a>
+        <a href="histori.html" class="active" data-page="histori.html">Histori</a>
+      </nav>
+      <div class="header-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div id="userName" style="font-weight:600;line-height:1.1;">Pengguna</div>
+            <div id="userRole" style="font-size:.7rem;opacity:.75;">-</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">🚪 Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="Menu samping">
+      <div class="sidebar-menu-inner">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Menu Utama</div>
+          <a href="dashboard.html" class="sidebar-link"><span class="s-icon">🏠</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Bahan Ajar</div>
+          <a href="stok.html" class="sidebar-link"><span class="s-icon">📚</span> Informasi Bahan Ajar</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Pengiriman</div>
+          <a href="tracking.html" class="sidebar-link"><span class="s-icon">🚚</span> Tracking Pengiriman</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Laporan</div>
+          <a href="laporan.html" class="sidebar-link"><span class="s-icon">📊</span> Monitoring Progress DO</a>
+          <a href="laporan.html#rekap" class="sidebar-link"><span class="s-icon">📋</span> Rekap Bahan Ajar</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Transaksi</div>
+          <a href="histori.html" class="sidebar-link active"><span class="s-icon">🕑</span> Histori Transaksi</a>
+        </div>
+        <hr class="divider" style="margin:.75rem .4rem;">
+        <button class="sidebar-link" onclick="logout()" style="color:var(--danger);"><span class="s-icon">🚪</span> Keluar</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-area" role="main">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a>
+          <span class="sep">›</span>
+          <span>Histori Transaksi</span>
+        </nav>
+        <h1 class="page-title">🕑 Histori Transaksi Bahan Ajar</h1>
+        <p class="page-subtitle">Riwayat lengkap pemesanan dan pengiriman bahan ajar</p>
+      </div>
+
+      <!-- Mini Stats -->
+      <div class="stats-row" id="miniStats" aria-label="Ringkasan transaksi"></div>
+
+      <!-- Filters -->
+      <div class="histori-filters" role="search" aria-label="Filter transaksi">
+
+        <div class="search-box" style="max-width:280px;">
+          <span class="s-icon" aria-hidden="true">🔍</span>
+          <input
+            type="text" id="searchHistori"
+            placeholder="Cari nomor DO / bahan ajar…"
+            aria-label="Pencarian histori"
+            oninput="renderHistori()"
+          >
+        </div>
+
+        <select id="filterStatusHistori" class="filter-select" onchange="renderHistori()" aria-label="Filter status">
+          <option value="">Semua Status</option>
+          <option value="Terkirim">Terkirim</option>
+          <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+          <option value="Diproses">Diproses</option>
+        </select>
+
+        <select id="sortHistori" class="filter-select" onchange="renderHistori()" aria-label="Urutkan">
+          <option value="terbaru">Terbaru</option>
+          <option value="terlama">Terlama</option>
+          <option value="jumlah_desc">Jumlah Terbanyak</option>
+        </select>
+
+        <button class="btn btn-outline btn-sm" onclick="resetFilter()" title="Reset filter">🔄 Reset</button>
+        <button class="btn btn-primary btn-sm" onclick="exportHistoriCSV()">📥 Export CSV</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 Daftar Transaksi</h3>
+          <span style="font-size:.82rem;color:var(--text-muted);" id="historiCount">–</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped" aria-label="Tabel histori transaksi">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>No. DO</th>
+                <th>UPBJJ / Unit</th>
+                <th>Bahan Ajar</th>
+                <th>Jml</th>
+                <th>Ekspedisi</th>
+                <th>Tanggal</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHistori">
+              <tr><td colspan="10" class="text-center text-muted">Memuat data…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="no-results" id="emptyHistori">
+          <span style="font-size:2.5rem;display:block;margin-bottom:.75rem;">🔍</span>
+          Tidak ada transaksi yang sesuai filter.
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /app-layout -->
+
+  <footer class="site-footer" role="contentinfo">
+    © 2025 <span>SITTA</span> – Universitas Terbuka. Seluruh hak dilindungi.
+  </footer>
+
+
+  <!-- ===== MODAL: DETAIL TRANSAKSI ===== -->
+  <div id="modalDetail" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-box modal-lg">
+      <header class="modal-header">
+        <h3 id="detailTitle">📋 Detail Transaksi</h3>
+        <button class="modal-close" onclick="closeModal('modalDetail')" aria-label="Tutup">&times;</button>
+      </header>
+      <div class="modal-body" id="detailBody"><!-- JS --></div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary"   onclick="closeModal('modalDetail')">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btnTrackDetail" onclick="trackFromDetail()">🚚 Cek Tracking</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    checkAuth();
+    renderUserNav();
+    setActiveNav();
+
+    var currentDetailDO = "";
+
+    /* ---- MINI STATS ---- */
+    function renderMiniStats() {
+      var total     = dataHistori.length;
+      var terkirim  = dataHistori.filter(function(h){ return h.status === "Terkirim"; }).length;
+      var jalan     = dataHistori.filter(function(h){ return h.status === "Dalam Perjalanan"; }).length;
+      var diproses  = dataHistori.filter(function(h){ return h.status === "Diproses"; }).length;
+      var totalJml  = dataHistori.reduce(function(a,h){ return a + h.jumlah; }, 0);
+
+      var data = [
+        { icon: "📦", val: total,    lbl: "Total DO",           color: "#E6F4ED" },
+        { icon: "✅", val: terkirim, lbl: "Terkirim",            color: "#D4EDDA" },
+        { icon: "🚚", val: jalan,    lbl: "Dalam Perjalanan",    color: "#FFF3CD" },
+        { icon: "🔄", val: diproses, lbl: "Diproses",            color: "#D1ECF1" },
+        { icon: "📚", val: totalJml, lbl: "Total Eks Dikirim",   color: "#E6F4ED" }
+      ];
+
+      var cont = document.getElementById("miniStats");
+      cont.innerHTML = "";
+      data.forEach(function(d) {
+        var div = document.createElement("div");
+        div.className = "mini-stat";
+        div.style.borderLeft = "4px solid " + (d.color === "#D4EDDA" ? "var(--success)" : d.color === "#FFF3CD" ? "var(--warning)" : d.color === "#D1ECF1" ? "var(--info)" : "var(--ut-green)");
+        div.innerHTML =
+          '<span class="ms-icon">' + d.icon + '</span>' +
+          '<div><div class="ms-val">' + d.val + '</div><div class="ms-lbl">' + d.lbl + '</div></div>';
+        cont.appendChild(div);
+      });
+    }
+    renderMiniStats();
+
+    /* ---- RENDER TABLE ---- */
+    function renderHistori() {
+      var q      = document.getElementById("searchHistori").value.toLowerCase();
+      var status = document.getElementById("filterStatusHistori").value;
+      var sort   = document.getElementById("sortHistori").value;
+
+      var data = dataHistori.filter(function(h) {
+        var matchQ = !q || h.nomorDO.toLowerCase().includes(q) || h.bahan.toLowerCase().includes(q) || h.upbjj.toLowerCase().includes(q);
+        var matchS = !status || h.status === status;
+        return matchQ && matchS;
+      });
+
+      /* Sort */
+      data = data.slice().sort(function(a, b) {
+        if (sort === "terlama")    return new Date(a.tanggal) - new Date(b.tanggal);
+        if (sort === "jumlah_desc") return b.jumlah - a.jumlah;
+        return new Date(b.tanggal) - new Date(a.tanggal); /* terbaru default */
+      });
+
+      var tbody = document.getElementById("tbodyHistori");
+      var empty = document.getElementById("emptyHistori");
+
+      document.getElementById("historiCount").textContent = "Menampilkan " + data.length + " dari " + dataHistori.length + " transaksi";
+      tbody.innerHTML = "";
+
+      if (!data.length) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      data.forEach(function(h, i) {
+        var badgeClass = getStatusBadge(h.status);
+        var hasTracking = !!dataTracking[h.nomorDO];
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td style='text-align:center;'>" + (i + 1) + "</td>" +
+          "<td><span class='do-link' onclick='showDetail(\"" + h.nomorDO + "\")' title='Klik untuk detail' role='button' tabindex='0'>" + h.nomorDO + "</span></td>" +
+          "<td>" + h.upbjj + "</td>" +
+          "<td style='max-width:200px;'>" + h.bahan + "</td>" +
+          "<td style='text-align:center;font-weight:600;'>" + h.jumlah + "</td>" +
+          "<td>" + h.ekspedisi + "</td>" +
+          "<td class='nowrap'>" + formatDateShort(h.tanggal) + "</td>" +
+          "<td style='font-weight:600;color:var(--ut-green);'>" + h.total + "</td>" +
+          "<td><span class='badge " + badgeClass + "'>" + h.status + "</span></td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='btn btn-sm btn-outline' onclick='showDetail(\"" + h.nomorDO + "\")' title='Detail'>👁</button>" +
+            (hasTracking ? " <a href='tracking.html' class='btn btn-sm btn-accent' title='Tracking' onclick='localStorage.setItem(\"trackDO\",\"" + h.nomorDO + "\")'>🚚</a>" : "") +
+          "</td>";
+        tbody.appendChild(tr);
+      });
+    }
+    renderHistori();
+
+    /* ---- DETAIL MODAL ---- */
+    function showDetail(nomorDO) {
+      var h = dataHistori.find(function(d) { return d.nomorDO === nomorDO; });
+      if (!h) return;
+      currentDetailDO = nomorDO;
+
+      var hasTracking = !!dataTracking[nomorDO];
+      document.getElementById("btnTrackDetail").style.display = hasTracking ? "inline-flex" : "none";
+
+      var badgeClass = getStatusBadge(h.status);
+      var html =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">' +
+          item("Nomor DO",     '<span style="font-weight:700;color:var(--ut-green);font-family:monospace;">' + h.nomorDO + '</span>') +
+          item("Tanggal",      formatDate(h.tanggal)) +
+          item("UPBJJ / Unit", h.upbjj) +
+          item("Ekspedisi",    h.ekspedisi) +
+          '<div style="grid-column:span 2;">' + item("Bahan Ajar", h.bahan) + '</div>' +
+          item("Jumlah",      '<strong>' + h.jumlah + ' eksemplar</strong>') +
+          item("Total",       '<span style="font-size:1.1rem;font-weight:700;color:var(--ut-green);">' + h.total + '</span>') +
+          '<div style="grid-column:span 2;">' + item("Status", '<span class="badge ' + badgeClass + '">' + h.status + '</span>') + '</div>' +
+        '</div>';
+
+      document.getElementById("detailBody").innerHTML = html;
+      document.getElementById("detailTitle").textContent = "📋 Detail DO #" + nomorDO;
+      openModal("modalDetail");
+    }
+
+    function item(label, value) {
+      return '<div style="background:var(--light);border-radius:var(--radius);padding:.8rem 1rem;border:1px solid var(--border);">' +
+        '<div style="font-size:.7rem;text-transform:uppercase;font-weight:700;color:var(--text-muted);letter-spacing:.05em;margin-bottom:.25rem;">' + label + '</div>' +
+        '<div>' + value + '</div>' +
+      '</div>';
+    }
+
+    /* ---- GO TO TRACKING FROM DETAIL ---- */
+    function trackFromDetail() {
+      localStorage.setItem("trackDO", currentDetailDO);
+      window.location.href = "tracking.html";
+    }
+
+    /* ---- RESET FILTER ---- */
+    function resetFilter() {
+      document.getElementById("searchHistori").value = "";
+      document.getElementById("filterStatusHistori").value = "";
+      document.getElementById("sortHistori").value = "terbaru";
+      renderHistori();
+    }
+
+    /* ---- EXPORT CSV ---- */
+    function exportHistoriCSV() {
+      var headers = ["No","Nomor DO","UPBJJ","Bahan Ajar","Jumlah","Ekspedisi","Tanggal","Total","Status"];
+      var rows = dataHistori.map(function(h, i) {
+        return [i+1, h.nomorDO, h.upbjj, '"'+h.bahan+'"', h.jumlah, h.ekspedisi, h.tanggal, h.total, h.status].join(",");
+      });
+      var csv  = [headers.join(",")].concat(rows).join("\n");
+      var blob = new Blob(["\uFEFF"+csv], { type: "text/csv;charset=utf-8;" });
+      var url  = URL.createObjectURL(blob);
+      var a    = document.createElement("a");
+      a.href = url; a.download = "histori_transaksi.csv";
+      a.click(); URL.revokeObjectURL(url);
+      showToast("📥 File CSV berhasil diunduh!", "success");
+    }
+
+    /* Pre-fill tracking DO if set */
+    (function() {
+      var stored = localStorage.getItem("trackDO");
+      if (stored) { localStorage.removeItem("trackDO"); }
+    })();
+  </script>
+
+</body>
+</html>
